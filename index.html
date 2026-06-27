@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LBA Grocery">
+<meta name="theme-color" content="#4E3875">
+<title>LBA Grocery List</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F7F3EE;--card:#FFFFFF;
+  --plum:#7B5EA7;--plum-dark:#4E3875;--plum-light:#F0ECFF;--plum-mid:#CECBF6;
+  --sage:#5D8F6E;--sage-light:#EAF3DE;
+  --gold:#D4A96A;--gold-light:#FBF3E4;--gold-dark:#8A6830;
+  --linen:#E8DDD0;--linen-dark:#7A6658;
+  --text:#2C2218;--text-muted:#7A6658;--text-hint:#A89585;
+  --border:#E4D9CE;--border-strong:#C8B8A8;
+  --red:#A32D2D;--red-light:#FCEBEB;
+  --warn:#854F0B;--warn-light:#FAEEDA;
+}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);max-width:680px;margin:0 auto}
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+.app-header{background:var(--plum-dark);padding:env(safe-area-inset-top,14px) 16px 0;padding-top:max(env(safe-area-inset-top),14px);color:#fff;position:sticky;top:0;z-index:100}
+.app-logo{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-top:2px}
+.logo-icon{width:32px;height:32px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo-text{font-size:16px;font-weight:600;letter-spacing:-0.2px}
+.logo-sub{font-size:11px;opacity:0.65;margin-top:1px}
+.tab-row{display:flex}
+.tab{padding:9px 16px;font-size:12px;font-weight:500;cursor:pointer;color:rgba(255,255,255,0.55);border-bottom:2px solid transparent;transition:all 0.15s;display:flex;align-items:center;gap:5px;user-select:none}
+.tab.active{color:#fff;border-bottom-color:#CECBF6}
+.tab-badge{background:rgba(255,255,255,0.2);border-radius:10px;padding:1px 6px;font-size:10px}
+
+.content{padding:14px;flex:1}
+
+.section-card{background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+
+.diet-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.diet-left{display:flex;align-items:center;gap:9px}
+.diet-icon{width:28px;height:28px;background:var(--red-light);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:13px}
+.diet-label{font-size:13px;font-weight:600;color:var(--text)}
+.diet-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+.diet-dropdown{display:none;margin-top:10px;border-top:0.5px solid var(--border);padding-top:10px}
+.diet-dropdown.open{display:block}
+.diet-grid{display:grid;grid-template-columns:1fr 1fr}
+.diet-opt{display:flex;align-items:center;gap:8px;padding:9px 6px;cursor:pointer;border-bottom:0.5px solid var(--border);font-size:13px;color:var(--text)}
+.diet-opt:nth-child(odd){border-right:0.5px solid var(--border)}
+.diet-opt:hover,.diet-opt:active{background:var(--plum-light)}
+.diet-check{width:16px;height:16px;border:1.5px solid var(--border-strong);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.12s}
+.diet-check.on{background:var(--red);border-color:var(--red)}
+.active-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.diet-tag{display:flex;align-items:center;gap:4px;background:var(--red-light);color:var(--red);font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;cursor:pointer}
+
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-title{font-size:13px;font-weight:600;color:var(--text)}
+.cal-nav{display:flex;gap:4px}
+.cal-btn{width:28px;height:28px;border:0.5px solid var(--border);border-radius:7px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:13px}
+.cal-btn:hover{background:var(--plum-light)}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:3px}
+.cal-wd{font-size:10px;font-weight:600;color:var(--text-hint);text-align:center;padding:2px 0;text-transform:uppercase;letter-spacing:0.04em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day{height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;transition:all 0.12s;border:0.5px solid transparent;user-select:none}
+.cal-day:active{transform:scale(0.95)}
+.cal-day:hover{background:var(--plum-light);border-color:var(--plum-mid)}
+.cal-day.today{border-color:var(--plum)}
+.cal-day.selected{background:var(--plum);border-color:var(--plum)}
+.cal-day.has-meal{background:var(--plum-light);border-color:var(--plum-mid)}
+.cal-day.other-month{opacity:0.25}
+.cal-day-num{font-size:12px;font-weight:500;color:var(--text);line-height:1}
+.cal-day.selected .cal-day-num{color:#fff}
+.cal-day-dot{width:4px;height:4px;border-radius:50%;background:var(--plum);margin-top:2px}
+.cal-day.selected .cal-day-dot{background:rgba(255,255,255,0.7)}
+
+.meal-panel{background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.panel-date{font-size:14px;font-weight:600;color:var(--text)}
+.panel-close{width:28px;height:28px;border-radius:7px;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:14px}
+
+.time-strip{background:var(--plum-light);border:0.5px solid var(--plum-mid);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.time-label{font-size:11px;font-weight:600;color:var(--plum-dark);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.time-chips{display:flex;gap:5px;flex-wrap:wrap}
+.time-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--plum-mid);background:#fff;color:var(--plum-dark);transition:all 0.12s;user-select:none}
+.time-chip.active{background:var(--plum);border-color:var(--plum);color:#fff}
+
+.meal-slot{background:var(--bg);border:0.5px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:8px}
+.slot-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.meal-input{width:100%;font-size:14px;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text);margin-bottom:7px;-webkit-appearance:none}
+.meal-input:focus{outline:none;border-color:var(--plum)}
+.search-btn{width:100%;padding:8px;font-size:12px;font-weight:600;border:none;border-radius:8px;background:var(--plum-light);color:var(--plum-dark);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:7px}
+.or-div{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:11px;color:var(--text-hint)}
+.or-div::before,.or-div::after{content:'';flex:1;height:0.5px;background:var(--border)}
+
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.cat-chip{padding:7px 3px;border-radius:8px;font-size:10px;font-weight:500;text-align:center;cursor:pointer;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--card);color:var(--text-muted);transition:all 0.12s;user-select:none}
+.cat-chip:active{transform:scale(0.95)}
+.cat-chip.active{border-color:var(--plum);background:var(--plum-light);color:var(--plum-dark)}
+.cat-chip .ce{font-size:16px}
+
+.sub-browse{margin-top:9px}
+.sub-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:7px}
+.sub-search-row{display:flex;gap:5px;margin-bottom:7px}
+.sub-in{flex:1;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);-webkit-appearance:none}
+.sub-in:focus{outline:none;border-color:var(--plum)}
+.sub-go{padding:7px 14px;font-size:12px;font-weight:600;border:none;border-radius:8px;background:var(--plum);color:#fff;cursor:pointer}
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sub-chip{padding:8px 10px;border-radius:8px;font-size:12px;cursor:pointer;border:0.5px solid var(--border);background:#fff;color:var(--text);transition:all 0.12s;display:flex;align-items:center;gap:5px;user-select:none}
+.sub-chip.active{border-color:var(--plum);background:var(--plum-light);color:var(--plum-dark)}
+
+.recipe-area{margin-top:9px}
+.recipe-back{font-size:11px;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;gap:3px;margin-bottom:7px;background:none;border:none;padding:0}
+.recipe-cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.recipe-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px;cursor:pointer;transition:all 0.12s;position:relative;user-select:none}
+.recipe-card:active{transform:scale(0.98)}
+.recipe-card.chosen{border-color:var(--plum);background:var(--plum-light)}
+.rc-fav{position:absolute;top:8px;right:8px;background:none;border:none;cursor:pointer;font-size:15px;line-height:1;padding:2px}
+.rc-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.3;padding-right:20px}
+.rc-stars{font-size:10px;color:var(--gold-dark);margin-bottom:3px}
+.rc-time{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:20px;margin-bottom:3px;font-weight:500}
+.tc-fast{background:#EAF3DE;color:#3B6D11}
+.tc-medium{background:var(--warn-light);color:var(--warn)}
+.tc-slow{background:var(--red-light);color:var(--red)}
+.rc-diff{font-size:10px;color:var(--text-muted);margin-bottom:3px}
+.rc-ings{font-size:10px;color:var(--text-hint);line-height:1.5}
+.aflag{font-size:9px;background:var(--red-light);color:var(--red);padding:2px 5px;border-radius:3px;margin-top:3px;display:inline-block}
+.chosen-pill{font-size:10px;background:var(--plum);color:#fff;padding:3px 8px;border-radius:4px;margin-top:4px;display:inline-flex;align-items:center;gap:3px}
+
+.loading-row{display:flex;align-items:center;gap:8px;padding:10px 0;font-size:12px;color:var(--text-muted)}
+.spin{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--plum);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.add-slot{width:100%;padding:9px;font-size:12px;font-weight:500;border:1.5px dashed var(--border-strong);border-radius:9px;background:transparent;color:var(--text-muted);cursor:pointer;margin-top:4px}
+.add-slot:active{background:var(--plum-light)}
+.save-btn{width:100%;margin-top:10px;padding:12px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:var(--plum);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.save-btn:active{background:var(--plum-dark)}
+
+.glist-empty{text-align:center;padding:36px 16px;color:var(--text-muted);font-size:14px}
+.gcat-section{margin-bottom:14px}
+.gcat-hd{display:flex;align-items:center;gap:7px;margin-bottom:7px;padding-bottom:6px;border-bottom:0.5px solid var(--border)}
+.gcat-icon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.gcat-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted)}
+.gcat-count{font-size:10px;color:var(--text-hint);margin-left:auto}
+.gitem{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+.gitem:last-child{border-bottom:none}
+.gcheck{width:20px;height:20px;border:1.5px solid var(--border-strong);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;transition:all 0.12s}
+.gcheck.on{background:var(--sage);border-color:var(--sage)}
+.gitem-info{flex:1}
+.gitem-name{font-size:13px;color:var(--text);line-height:1.4}
+.gitem-name.done{text-decoration:line-through;color:var(--text-hint)}
+.gitem-src{font-size:11px;color:var(--text-hint);margin-top:1px}
+.gitem-del{color:var(--text-hint);cursor:pointer;font-size:16px;padding:4px;min-width:28px;text-align:center}
+
+.manual-box{background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:13px 14px;margin-top:14px}
+.manual-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:9px;display:flex;align-items:center;gap:5px}
+.manual-row{display:flex;gap:5px}
+.m-in{flex:1;font-size:14px;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);-webkit-appearance:none}
+.m-in:focus{outline:none;border-color:var(--plum)}
+.m-sel{font-size:12px;padding:9px 5px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);-webkit-appearance:none}
+.m-add{padding:9px 14px;font-size:13px;font-weight:600;border:none;border-radius:8px;background:var(--gold);color:#fff;cursor:pointer}
+.m-add:active{background:var(--gold-dark)}
+
+.complete-btn{width:100%;padding:14px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:var(--sage);color:#fff;cursor:pointer;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:7px}
+.complete-btn:active{background:#4A7358}
+.toast{background:var(--sage);color:#fff;border-radius:10px;padding:12px 14px;margin-top:10px;display:none;align-items:center;gap:8px;font-size:13px;font-weight:500}
+
+.fav-empty{text-align:center;padding:36px 16px;color:var(--text-muted);font-size:14px}
+.fav-section-title{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:9px;display:flex;align-items:center;gap:5px}
+.fav-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:10px}
+.fav-card:hover{border-color:var(--plum-mid)}
+.fav-info{flex:1;min-width:0}
+.fav-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fav-actions{display:flex;gap:5px;flex-shrink:0}
+.fav-add{padding:6px 12px;font-size:11px;font-weight:600;border:1px solid var(--plum-mid);border-radius:7px;background:var(--plum-light);color:var(--plum-dark);cursor:pointer;white-space:nowrap}
+.fav-add:active{background:var(--plum);color:#fff}
+.fav-remove{padding:6px 9px;font-size:13px;border:0.5px solid var(--border);border-radius:7px;background:#fff;color:var(--text-muted);cursor:pointer}
+.hist-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:10px;opacity:0.82}
+.hist-info{flex:1;min-width:0}
+.hist-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-meta{font-size:11px;color:var(--text-muted)}
+.hist-actions{display:flex;gap:5px;flex-shrink:0}
+.hist-fav{padding:6px 9px;font-size:11px;border:0.5px solid var(--border);border-radius:7px;background:#fff;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.hist-fav:active{background:var(--gold-light);color:var(--gold-dark)}
+.hist-add{padding:6px 10px;font-size:11px;border:0.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text-muted);cursor:pointer;white-space:nowrap}
+.hist-add:active{background:var(--plum-light);color:var(--plum-dark)}
+
+.hidden{display:none}
+
+@media(max-width:400px){
+  .recipe-cards{grid-template-columns:1fr}
+  .cat-grid{grid-template-columns:repeat(3,1fr)}
+  .tab{padding:9px 10px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-header">
+    <div class="app-logo">
+      <div class="logo-icon"><i class="ti ti-shopping-cart" style="font-size:16px;color:#fff"></i></div>
+      <div>
+        <div class="logo-text">LBA Grocery List</div>
+        <div class="logo-sub">Smart meal planning for busy families</div>
+      </div>
+    </div>
+    <div class="tab-row">
+      <div class="tab active" onclick="showTab('planner')"><i class="ti ti-calendar" style="font-size:12px"></i>Planner</div>
+      <div class="tab" onclick="showTab('grocery')"><i class="ti ti-shopping-cart" style="font-size:12px"></i>Grocery <span class="tab-badge" id="gbadge" style="display:none"></span></div>
+      <div class="tab" onclick="showTab('favorites')"><i class="ti ti-star" style="font-size:12px"></i>Favorites <span class="tab-badge" id="fbadge" style="display:none"></span></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="tab-planner">
+      <div class="section-card">
+        <div class="diet-toggle" onclick="toggleDiet()">
+          <div class="diet-left">
+            <div class="diet-icon"><i class="ti ti-alert-triangle" style="font-size:13px"></i></div>
+            <div>
+              <div class="diet-label">Dietary restrictions</div>
+              <div class="diet-sub" id="diet-count">None selected — tap to add</div>
+            </div>
+          </div>
+          <i class="ti ti-chevron-down" id="diet-chev" style="font-size:14px;color:var(--text-muted);transition:transform 0.2s"></i>
+        </div>
+        <div class="diet-dropdown" id="diet-dd">
+          <div class="diet-grid" id="diet-grid"></div>
+        </div>
+        <div class="active-tags" id="active-tags"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="cal-header">
+          <div class="cal-title" id="cal-title"></div>
+          <div class="cal-nav">
+            <button class="cal-btn" onclick="changeMonth(-1)" aria-label="Previous month"><i class="ti ti-chevron-left"></i></button>
+            <button class="cal-btn" onclick="changeMonth(1)" aria-label="Next month"><i class="ti ti-chevron-right"></i></button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <div class="cal-wd">Su</div><div class="cal-wd">Mo</div><div class="cal-wd">Tu</div>
+          <div class="cal-wd">We</div><div class="cal-wd">Th</div><div class="cal-wd">Fr</div><div class="cal-wd">Sa</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <div id="meal-panel" class="hidden"></div>
+    </div>
+
+    <div id="tab-grocery" class="hidden">
+      <div id="grocery-content"></div>
+      <div class="manual-box">
+        <div class="manual-title"><i class="ti ti-plus" style="font-size:14px;color:var(--gold)"></i>Add item manually</div>
+        <div class="manual-row">
+          <input class="m-in" id="m-in" placeholder="e.g. Granola bars, OJ...">
+          <select class="m-sel" id="m-cat">
+            <option value="🥩 Meat">🥩 Meat</option>
+            <option value="🥦 Produce">🥦 Produce</option>
+            <option value="🧀 Dairy" selected>🧀 Dairy</option>
+            <option value="🍞 Bakery">🍞 Bakery</option>
+            <option value="🧊 Frozen">🧊 Frozen</option>
+            <option value="🥫 Pantry">🥫 Pantry</option>
+            <option value="🍿 Snacks">🍿 Snacks</option>
+            <option value="🥤 Beverages">🥤 Beverages</option>
+            <option value="➕ Other">➕ Other</option>
+          </select>
+          <button class="m-add" onclick="addManual()">Add</button>
+        </div>
+      </div>
+      <button class="complete-btn" onclick="completeList()"><i class="ti ti-mail" style="font-size:16px"></i>Complete — email my list</button>
+      <div class="toast" id="toast"><i class="ti ti-check" style="font-size:15px"></i>List sent! Pull it up anytime while shopping.</div>
+    </div>
+
+    <div id="tab-favorites" class="hidden">
+      <div id="fav-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ANTHROPIC_API_URL='https://api.anthropic.com/v1/messages';
+const DIETS=['Gluten-free','Dairy-free','Nut-free','Shellfish-free','Egg-free','Soy-free','Vegetarian','Vegan','Low-carb','Keto','Paleo','Halal'];
+const CATS=[
+  {id:'italian',emoji:'🍝',label:'Italian'},{id:'mexican',emoji:'🌮',label:'Mexican'},
+  {id:'asian',emoji:'🥢',label:'Asian'},{id:'american',emoji:'🍔',label:'American'},
+  {id:'seafood',emoji:'🐟',label:'Seafood'},{id:'salads',emoji:'🥗',label:'Salads'},
+  {id:'soups',emoji:'🍲',label:'Soups'},{id:'grilling',emoji:'🔥',label:'Grilling'},
+  {id:'breakfast',emoji:'🥞',label:'Breakfast'},{id:'vegetarian',emoji:'🥦',label:'Veggie'},
+  {id:'quickmeals',emoji:'⚡',label:'Quick'},{id:'comfort',emoji:'🫕',label:'Comfort'},
+];
+const SUBS={
+  mexican:['Tacos','Fajitas','Enchiladas','Burritos','Quesadillas','Tamales','Pozole','Carne asada','Street corn','Chilaquiles'],
+  italian:['Pasta','Pizza','Risotto','Chicken piccata','Lasagna','Gnocchi','Osso buco','Calzone','Chicken parmesan','Bruschetta'],
+  asian:['Stir fry','Fried rice','Ramen','Dumplings','Pad thai','Pho','Korean bbq','Bibimbap','Spring rolls','Fried noodles'],
+  american:['Burgers','Mac & cheese','Meatloaf','Pot roast','Fried chicken','Steak','Chili','Pulled pork','Sloppy joes','Meatballs'],
+  seafood:['Salmon','Shrimp scampi','Fish tacos','Crab cakes','Lobster bisque','Clam chowder','Grilled tuna','Scallops','Shrimp stir fry','Baked cod'],
+  salads:['Caesar salad','Greek salad','Cobb salad','Caprese','Quinoa bowl','Taco salad','Wedge salad','Pasta salad','Nicoise','Asian slaw'],
+  soups:['Chicken noodle','Tomato basil','French onion','Minestrone','Clam chowder','Butternut squash','Lentil','Beef stew','White bean','Broccoli cheddar'],
+  grilling:['Burgers','Ribs','Chicken thighs','Steak','Corn on the cob','Grilled salmon','Shrimp skewers','Pork chops','Lamb chops','Veggie kebabs'],
+  breakfast:['Pancakes','Waffles','Omelette','French toast','Avocado toast','Breakfast burritos','Quiche','Shakshuka','Granola bowls','Egg casserole'],
+  vegetarian:['Veggie stir fry','Lentil soup','Caprese pasta','Stuffed peppers','Veggie burgers','Falafel','Veggie curry','Tofu bowls','Mushroom risotto','Black bean tacos'],
+  quickmeals:['Sheet pan chicken','One pot pasta','Quesadillas','Egg fried rice','Tuna melts','BLT wraps','Grilled cheese','Greek bowls','Smash burgers','Ramen upgrade'],
+  comfort:['Mac & cheese','Pot roast','Chicken pot pie','Beef stew','Shepherd\'s pie','Chicken & dumplings','Meatloaf','Potato soup','Lasagna','Green bean casserole'],
+};
+const TIME_OPTS=[
+  {id:'15',label:'15 min',icon:'⚡'},{id:'30',label:'30 min',icon:'🕐'},
+  {id:'60',label:'1 hour',icon:'🍳'},{id:'crock',label:'Crock pot',icon:'🫕'},{id:'any',label:'Any',icon:'🍽️'},
+];
+const CAT_ORDER=['🥩 Meat','🥦 Produce','🧀 Dairy','🍞 Bakery','🧊 Frozen','🥫 Pantry','🍿 Snacks','🥤 Beverages','➕ Other'];
+const CAT_BG={'🥩 Meat':'#FCEBEB','🥦 Produce':'#EAF3DE','🧀 Dairy':'#FBF3E4','🍞 Bakery':'#FED7AA','🧊 Frozen':'#E6F1FB','🥫 Pantry':'#F1EFE8','🍿 Snacks':'#FBEAF0','🥤 Beverages':'#E6F1FB','➕ Other':'#F0ECFF'};
+
+let activeDiets=new Set(),meals={},groceryItems=[],selectedDay=null;
+let viewYear=new Date().getFullYear(),viewMonth=new Date().getMonth(),dietOpen=false;
+let favorites=[],mealHistory=[];
+
+function save(){try{localStorage.setItem('lba',JSON.stringify({groceryItems,favorites,mealHistory,meals}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('lba')||'{}');if(d.groceryItems)groceryItems=d.groceryItems;if(d.favorites)favorites=d.favorites;if(d.mealHistory)mealHistory=d.mealHistory;if(d.meals)meals=d.meals;}catch(e){}}
+
+function buildDietGrid(){
+  document.getElementById('diet-grid').innerHTML=DIETS.map(d=>`<div class="diet-opt" onclick="toggleDietItem('${d}')"><div class="diet-check${activeDiets.has(d)?' on':''}">${activeDiets.has(d)?'<i class="ti ti-check" style="font-size:10px;color:#fff"></i>':''}</div><span>${d}</span></div>`).join('');
+  const c=activeDiets.size;
+  document.getElementById('diet-count').textContent=c?`${c} restriction${c>1?'s':''} active`:'None selected — tap to add';
+  document.getElementById('active-tags').innerHTML=[...activeDiets].map(d=>`<div class="diet-tag" onclick="toggleDietItem('${d}')">${d} <i class="ti ti-x" style="font-size:10px"></i></div>`).join('');
+}
+function toggleDietItem(d){activeDiets.has(d)?activeDiets.delete(d):activeDiets.add(d);buildDietGrid();}
+function toggleDiet(){dietOpen=!dietOpen;document.getElementById('diet-dd').classList.toggle('open',dietOpen);document.getElementById('diet-chev').style.transform=dietOpen?'rotate(180deg)':'';}
+
+function buildCalendar(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-title').textContent=`${months[viewMonth]} ${viewYear}`;
+  const today=new Date();today.setHours(0,0,0,0);
+  const first=new Date(viewYear,viewMonth,1);
+  const last=new Date(viewYear,viewMonth+1,0);
+  let html='';
+  for(let i=0;i<first.getDay();i++){const p=new Date(viewYear,viewMonth,i-first.getDay()+1);html+=`<div class="cal-day other-month"><span class="cal-day-num" style="font-size:10px">${p.getDate()}</span></div>`;}
+  for(let d=1;d<=last.getDate();d++){
+    const date=new Date(viewYear,viewMonth,d);date.setHours(0,0,0,0);
+    const key=date.toDateString();
+    const isToday=date.getTime()===today.getTime();
+    const isSel=selectedDay===key;
+    const hasMeal=meals[key]?.some(m=>m.name||m.chosen!=null);
+    html+=`<div class="cal-day${isToday?' today':''}${isSel?' selected':''}${hasMeal&&!isSel?' has-meal':''}" onclick="selectDay('${key}')"><span class="cal-day-num">${d}</span>${hasMeal?'<div class="cal-day-dot"></div>':''}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+}
+function changeMonth(dir){viewMonth+=dir;if(viewMonth>11){viewMonth=0;viewYear++;}else if(viewMonth<0){viewMonth=11;viewYear--;}buildCalendar();}
+
+function selectDay(key){
+  selectedDay=key;
+  if(!meals[key])meals[key]=[{name:'',cat:null,subCat:null,subSearch:'',timeFilter:'any',recipes:null,chosen:null,loading:false}];
+  buildCalendar();renderPanel(key);
+}
+
+function renderPanel(key){
+  const panel=document.getElementById('meal-panel');
+  panel.className='meal-panel';
+  const date=new Date(key);
+  const label=date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const dayMeals=meals[key]||[];
+  let html=`<div class="panel-header"><div class="panel-date">${label}</div><button class="panel-close" onclick="closePanel()"><i class="ti ti-x"></i></button></div>`;
+  dayMeals.forEach((meal,idx)=>{
+    const tf=meal.timeFilter||'any';
+    html+=`<div class="meal-slot" id="slot-${idx}">
+      <div class="slot-label"><i class="ti ti-tools-kitchen-2" style="font-size:11px"></i>Meal${dayMeals.length>1?' '+(idx+1):''}</div>
+      <div class="time-strip">
+        <div class="time-label"><i class="ti ti-clock" style="font-size:11px"></i>Time available?</div>
+        <div class="time-chips">${TIME_OPTS.map(t=>`<div class="time-chip${tf===t.id?' active':''}" onclick="setTime('${key}',${idx},'${t.id}')">${t.icon} ${t.label}</div>`).join('')}</div>
+      </div>
+      <input class="meal-input" id="meal-inp-${idx}" placeholder="Type a meal (e.g. tacos, pancakes...)" value="${meal.name||''}">`;
+    if(meal.name&&meal.name.trim()&&!meal.loading&&!meal.recipes){
+      html+=`<button class="search-btn" onclick="doSearch('${key}',${idx})"><i class="ti ti-search" style="font-size:11px"></i>Search recipes for "${meal.name}"</button>`;
+    }
+    html+=`<div class="or-div">or browse by category</div><div class="cat-grid">`;
+    CATS.forEach(c=>{html+=`<div class="cat-chip${meal.cat===c.id?' active':''}" onclick="pickCat('${key}',${idx},'${c.id}')"><span class="ce">${c.emoji}</span><span>${c.label}</span></div>`;});
+    html+=`</div>`;
+    if(meal.cat&&!meal.loading&&!meal.recipes){
+      const catObj=CATS.find(c=>c.id===meal.cat);
+      const subs=SUBS[meal.cat]||[];
+      html+=`<div class="sub-browse"><div class="sub-title">${catObj?.emoji} What sounds good?</div>
+        <div class="sub-search-row"><input class="sub-in" id="sub-in-${idx}" placeholder="Search ${catObj?.label}..." value="${meal.subSearch||''}"><button class="sub-go" onclick="doSubSearch('${key}',${idx})">Go</button></div>
+        <div class="sub-grid">`;
+      subs.forEach(s=>{const isA=meal.subCat===s;html+=`<div class="sub-chip${isA?' active':''}" onclick="pickSub('${key}',${idx},'${s.replace(/'/g,"\\'")}')"><i class="ti ti-${isA?'check':'utensils'}" style="font-size:11px;color:${isA?'var(--plum)':'var(--text-hint)'}"></i>${s}</div>`;});
+      html+=`</div></div>`;
+    }
+    if(meal.loading){html+=`<div class="recipe-area"><div class="loading-row"><div class="spin"></div>Finding recipes for ${meal.subCat||meal.name||'you'}...</div></div>`;}
+    else if(meal.recipes?.length){
+      html+=`<div class="recipe-area">`;
+      if(meal.subCat){html+=`<button class="recipe-back" onclick="clearSub('${key}',${idx})"><i class="ti ti-arrow-left" style="font-size:11px"></i>Back to ${CATS.find(c=>c.id===meal.cat)?.label||'categories'}</button>`;}
+      html+=`<div class="recipe-cards">`;
+      meal.recipes.forEach((r,ri)=>{
+        const isChosen=meal.chosen===ri;const flags=checkFlags(r);const tc=timeClass(r.time);
+        const isFav=favorites.some(f=>f.name===r.name);
+        html+=`<div class="recipe-card${isChosen?' chosen':''}" onclick="chooseRecipe('${key}',${idx},${ri})">
+          <button class="rc-fav" onclick="event.stopPropagation();toggleFav(${JSON.stringify(r).replace(/"/g,'&quot;')})">${isFav?'⭐':'☆'}</button>
+          <div class="rc-name">${r.name}</div>
+          <div class="rc-stars">${'★'.repeat(Math.round(r.rating||4))} ${r.rating} <span style="color:var(--text-hint)">(${r.reviews})</span></div>
+          <div class="rc-time ${tc}"><i class="ti ti-clock" style="font-size:9px"></i> ${r.time}</div>
+          <div class="rc-diff">${r.difficulty}</div>
+          <div class="rc-ings">${(r.ingredients||[]).slice(0,3).join(', ')}${(r.ingredients||[]).length>3?'...':''}</div>
+          ${flags.length?`<div class="aflag"><i class="ti ti-alert-circle" style="font-size:9px"></i> ${flags.join(', ')}</div>`:''}
+          ${isChosen?`<div class="chosen-pill"><i class="ti ti-check" style="font-size:9px"></i>Added to list</div>`:''}
+        </div>`;
+      });
+      html+=`</div></div>`;
+    }
+    html+=`</div>`;
+  });
+  html+=`<button class="add-slot" onclick="addSlot('${key}')"><i class="ti ti-plus" style="font-size:11px;margin-right:4px"></i>Add a meal</button>`;
+  html+=`<button class="save-btn" onclick="saveDay('${key}')"><i class="ti ti-check" style="font-size:13px"></i>Save & go to grocery list</button>`;
+  panel.innerHTML=html;
+  dayMeals.forEach((meal,idx)=>{
+    const inp=document.getElementById(`meal-inp-${idx}`);
+    if(inp)inp.addEventListener('input',function(){meals[key][idx].name=this.value;meals[key][idx].recipes=null;meals[key][idx].chosen=null;meals[key][idx].cat=null;meals[key][idx].subCat=null;updateSearchBtn(key,idx);});
+    const si=document.getElementById(`sub-in-${idx}`);
+    if(si)si.addEventListener('input',function(){meals[key][idx].subSearch=this.value;});
+  });
+}
+
+function setTime(key,idx,id){meals[key][idx].timeFilter=id;meals[key][idx].recipes=null;meals[key][idx].chosen=null;renderPanel(key);}
+function clearSub(key,idx){meals[key][idx].subCat=null;meals[key][idx].recipes=null;renderPanel(key);}
+function updateSearchBtn(key,idx){
+  const slot=document.getElementById(`slot-${idx}`);if(!slot)return;
+  const meal=meals[key][idx];const hasName=meal.name&&meal.name.trim().length>0;
+  let btn=slot.querySelector('.search-btn');
+  if(hasName&&!meal.loading&&!meal.recipes){
+    if(!btn){btn=document.createElement('button');btn.className='search-btn';const inp=document.getElementById(`meal-inp-${idx}`);if(inp)inp.insertAdjacentElement('afterend',btn);}
+    btn.innerHTML=`<i class="ti ti-search" style="font-size:11px"></i>Search recipes for "${meal.name}"`;
+    btn.onclick=()=>doSearch(key,idx);
+  } else if(btn){btn.remove();}
+}
+function doSearch(key,idx){const q=meals[key][idx].name;if(q&&q.trim())fetchRecipes(key,idx,null,q.trim());}
+function doSubSearch(key,idx){const q=meals[key][idx].subSearch;if(q&&q.trim()){meals[key][idx].subCat=q.trim();fetchRecipes(key,idx,meals[key][idx].cat,null,q.trim());}}
+function pickCat(key,idx,catId){meals[key][idx].cat=catId;meals[key][idx].subCat=null;meals[key][idx].subSearch='';meals[key][idx].recipes=null;meals[key][idx].chosen=null;renderPanel(key);}
+function pickSub(key,idx,sub){meals[key][idx].subCat=sub;fetchRecipes(key,idx,meals[key][idx].cat,null,sub);}
+
+function timeInstr(id){const m={'15':'under 15 minutes total','30':'under 30 minutes','60':'around 45-60 minutes','crock':'slow cooker/crock pot 4-8 hours','any':'any cook time'};return m[id]||'any';}
+function timeClass(t){if(!t)return'tc-medium';const s=t.toLowerCase();if(/crock|slow|8 hr|6 hr|4 hr|3 hr/.test(s))return'tc-slow';if(/1 hr|90 min|2 hr/.test(s))return'tc-medium';return'tc-fast';}
+
+async function fetchRecipes(key,idx,catId,query,subCat){
+  meals[key][idx].loading=true;renderPanel(key);
+  const allergyText=activeDiets.size?`Dietary restrictions: ${[...activeDiets].join(', ')}.`:'No restrictions.';
+  const timeId=meals[key][idx].timeFilter||'any';
+  const target=subCat?`${subCat}`:query?`"${query}"`:CATS.find(c=>c.id===catId)?.label||'home cooking';
+  const prompt=`Find exactly 2 highly-rated recipes for ${target}. Cook time: ${timeInstr(timeId)}. ${allergyText}
+Return ONLY valid JSON no markdown:
+{"recipes":[{"name":"Name","rating":4.8,"reviews":"2.1k","time":"25 mins","difficulty":"Easy","ingredients":["item with qty","item 2","item 3","item 4","item 5"],"groceryItems":[{"name":"item with qty","cat":"🥩 Meat"},{"name":"item","cat":"🥦 Produce"}]},{"name":"Name 2","rating":4.6,"reviews":"890","time":"20 mins","difficulty":"Easy","ingredients":["item 1","item 2","item 3","item 4"],"groceryItems":[{"name":"item","cat":"🥫 Pantry"}]}]}
+Grocery categories (use exactly): 🥩 Meat, 🥦 Produce, 🧀 Dairy, 🍞 Bakery, 🧊 Frozen, 🥫 Pantry, 🍿 Snacks, 🥤 Beverages, ➕ Other`;
+  try{
+    const res=await fetch(ANTHROPIC_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1400,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const text=data.content?.find(b=>b.type==='text')?.text||'';
+    const match=text.match(/\{[\s\S]*\}/);
+    if(!match)throw new Error('no json');
+    meals[key][idx].recipes=JSON.parse(match[0]).recipes||[];
+  }catch(e){
+    meals[key][idx].recipes=getFallback(catId,query||subCat,timeId);
+  }
+  meals[key][idx].loading=false;renderPanel(key);save();
+}
+
+function getFallback(catId,query,timeId){
+  const q=(query||'').toLowerCase();
+  if(timeId==='crock')return[{name:'Crock pot beef stew',rating:4.9,reviews:'7.2k',time:'8 hrs',difficulty:'Easy',ingredients:['Chuck roast (2lb)','Baby potatoes','Carrots','Beef broth','Garlic'],groceryItems:[{name:'Chuck roast 2lb',cat:'🥩 Meat'},{name:'Baby potatoes',cat:'🥦 Produce'},{name:'Carrots',cat:'🥦 Produce'},{name:'Beef broth',cat:'🥫 Pantry'}]},{name:'Slow cooker chicken tacos',rating:4.8,reviews:'5.1k',time:'6 hrs',difficulty:'Easy',ingredients:['Chicken breasts (2lb)','Taco seasoning','Salsa','Corn tortillas','Shredded cheddar'],groceryItems:[{name:'Chicken breasts 2lb',cat:'🥩 Meat'},{name:'Taco seasoning',cat:'🥫 Pantry'},{name:'Corn tortillas',cat:'🍞 Bakery'},{name:'Shredded cheddar',cat:'🧀 Dairy'}]}];
+  if(/taco/.test(q))return[{name:'Chicken street tacos',rating:4.9,reviews:'3.1k',time:'25 mins',difficulty:'Easy',ingredients:['Chicken thighs (1.5lb)','Corn tortillas','Cilantro','Onion','Limes','Avocados','Salsa verde'],groceryItems:[{name:'Chicken thighs 1.5lb',cat:'🥩 Meat'},{name:'Corn tortillas',cat:'🍞 Bakery'},{name:'Cilantro',cat:'🥦 Produce'},{name:'Avocados 2',cat:'🥦 Produce'},{name:'Salsa verde',cat:'🥫 Pantry'}]},{name:'Fish tacos',rating:4.7,reviews:'2.2k',time:'30 mins',difficulty:'Easy',ingredients:['White fish (1lb)','Flour tortillas','Cabbage','Sour cream','Avocado','Limes'],groceryItems:[{name:'White fish 1lb',cat:'🥩 Meat'},{name:'Flour tortillas',cat:'🍞 Bakery'},{name:'Cabbage',cat:'🥦 Produce'},{name:'Sour cream',cat:'🧀 Dairy'},{name:'Avocado',cat:'🥦 Produce'}]}];
+  if(/pancake/.test(q))return[{name:'Fluffy buttermilk pancakes',rating:4.9,reviews:'6.2k',time:'20 mins',difficulty:'Easy',ingredients:['Flour','Buttermilk','Eggs (2)','Butter','Maple syrup','Blueberries'],groceryItems:[{name:'All-purpose flour',cat:'🥫 Pantry'},{name:'Buttermilk',cat:'🧀 Dairy'},{name:'Eggs 2',cat:'🧀 Dairy'},{name:'Butter',cat:'🧀 Dairy'},{name:'Maple syrup',cat:'🥫 Pantry'},{name:'Blueberries',cat:'🥦 Produce'}]},{name:'Banana oat pancakes',rating:4.7,reviews:'3.1k',time:'15 mins',difficulty:'Easy',ingredients:['Rolled oats','Bananas (2)','Eggs (2)','Milk','Cinnamon','Honey'],groceryItems:[{name:'Rolled oats',cat:'🥫 Pantry'},{name:'Bananas 2',cat:'🥦 Produce'},{name:'Eggs 2',cat:'🧀 Dairy'},{name:'Milk',cat:'🧀 Dairy'},{name:'Honey',cat:'🥫 Pantry'}]}];
+  const pool={
+    mexican:[{name:'Chicken street tacos',rating:4.9,reviews:'3.1k',time:'25 mins',difficulty:'Easy',ingredients:['Chicken thighs (1.5lb)','Corn tortillas','Cilantro','Onion','Limes','Avocados'],groceryItems:[{name:'Chicken thighs 1.5lb',cat:'🥩 Meat'},{name:'Corn tortillas',cat:'🍞 Bakery'},{name:'Avocados 2',cat:'🥦 Produce'},{name:'Salsa verde',cat:'🥫 Pantry'}]},{name:'Beef enchiladas',rating:4.7,reviews:'2.0k',time:'45 mins',difficulty:'Medium',ingredients:['Ground beef (1lb)','Flour tortillas','Enchilada sauce','Shredded cheddar','Sour cream'],groceryItems:[{name:'Ground beef 1lb',cat:'🥩 Meat'},{name:'Flour tortillas',cat:'🍞 Bakery'},{name:'Enchilada sauce',cat:'🥫 Pantry'},{name:'Shredded cheddar',cat:'🧀 Dairy'}]}],
+    italian:[{name:'Spaghetti carbonara',rating:4.8,reviews:'2.3k',time:'25 mins',difficulty:'Medium',ingredients:['Spaghetti (12oz)','Pancetta (4oz)','Eggs (3)','Parmesan','Garlic'],groceryItems:[{name:'Spaghetti 12oz',cat:'🥫 Pantry'},{name:'Pancetta 4oz',cat:'🥩 Meat'},{name:'Eggs 3',cat:'🧀 Dairy'},{name:'Parmesan',cat:'🧀 Dairy'}]},{name:'Chicken piccata',rating:4.7,reviews:'1.8k',time:'30 mins',difficulty:'Easy',ingredients:['Chicken breast (1.5lb)','Lemons','Capers','Butter','White wine'],groceryItems:[{name:'Chicken breast 1.5lb',cat:'🥩 Meat'},{name:'Lemons',cat:'🥦 Produce'},{name:'Capers',cat:'🥫 Pantry'},{name:'Butter',cat:'🧀 Dairy'}]}],
+    seafood:[{name:'Lemon garlic salmon',rating:4.9,reviews:'5.1k',time:'20 mins',difficulty:'Easy',ingredients:['Salmon fillets (2lb)','Butter','Garlic','Lemons','Fresh dill'],groceryItems:[{name:'Salmon fillets 2lb',cat:'🥩 Meat'},{name:'Butter',cat:'🧀 Dairy'},{name:'Garlic',cat:'🥦 Produce'},{name:'Lemons',cat:'🥦 Produce'}]},{name:'Shrimp scampi',rating:4.8,reviews:'3.8k',time:'20 mins',difficulty:'Easy',ingredients:['Shrimp (1.5lb)','Linguine','Butter','Garlic','White wine'],groceryItems:[{name:'Shrimp 1.5lb',cat:'🥩 Meat'},{name:'Linguine',cat:'🥫 Pantry'},{name:'Butter',cat:'🧀 Dairy'},{name:'Garlic',cat:'🥦 Produce'}]}],
+    comfort:[{name:'Crock pot beef stew',rating:4.9,reviews:'7.2k',time:'8 hrs',difficulty:'Easy',ingredients:['Chuck roast (2lb)','Baby potatoes','Carrots','Beef broth','Garlic'],groceryItems:[{name:'Chuck roast 2lb',cat:'🥩 Meat'},{name:'Baby potatoes',cat:'🥦 Produce'},{name:'Carrots',cat:'🥦 Produce'},{name:'Beef broth',cat:'🥫 Pantry'}]},{name:'Creamy chicken soup',rating:4.8,reviews:'3.2k',time:'45 mins',difficulty:'Easy',ingredients:['Chicken thighs (1.5lb)','Jasmine rice','Carrots','Celery','Chicken broth','Heavy cream'],groceryItems:[{name:'Chicken thighs 1.5lb',cat:'🥩 Meat'},{name:'Jasmine rice',cat:'🥫 Pantry'},{name:'Carrots',cat:'🥦 Produce'},{name:'Heavy cream',cat:'🧀 Dairy'}]}],
+    grilling:[{name:'BBQ baby back ribs',rating:4.9,reviews:'5.7k',time:'3 hrs',difficulty:'Medium',ingredients:['Baby back ribs (2 racks)','BBQ sauce','Brown sugar','Smoked paprika'],groceryItems:[{name:'Baby back ribs 2 racks',cat:'🥩 Meat'},{name:'BBQ sauce',cat:'🥫 Pantry'},{name:'Brown sugar',cat:'🥫 Pantry'}]},{name:'Grilled herb chicken',rating:4.8,reviews:'3.9k',time:'30 mins',difficulty:'Easy',ingredients:['Chicken breast (2lb)','Lemons','Garlic','Olive oil','Rosemary'],groceryItems:[{name:'Chicken breast 2lb',cat:'🥩 Meat'},{name:'Lemons',cat:'🥦 Produce'},{name:'Garlic',cat:'🥦 Produce'},{name:'Olive oil',cat:'🥫 Pantry'}]}],
+    asian:[{name:'Chicken fried rice',rating:4.8,reviews:'4.2k',time:'20 mins',difficulty:'Easy',ingredients:['Jasmine rice (2 cups)','Chicken breast (1lb)','Eggs (3)','Frozen peas & carrots','Soy sauce'],groceryItems:[{name:'Jasmine rice',cat:'🥫 Pantry'},{name:'Chicken breast 1lb',cat:'🥩 Meat'},{name:'Eggs 3',cat:'🧀 Dairy'},{name:'Frozen peas & carrots',cat:'🧊 Frozen'},{name:'Soy sauce',cat:'🥫 Pantry'}]},{name:'Beef & broccoli',rating:4.7,reviews:'3.5k',time:'25 mins',difficulty:'Easy',ingredients:['Flank steak (1lb)','Broccoli florets','Soy sauce','Oyster sauce','Garlic'],groceryItems:[{name:'Flank steak 1lb',cat:'🥩 Meat'},{name:'Broccoli florets',cat:'🥦 Produce'},{name:'Soy sauce',cat:'🥫 Pantry'},{name:'Oyster sauce',cat:'🥫 Pantry'}]}],
+    breakfast:[{name:'Fluffy buttermilk pancakes',rating:4.9,reviews:'6.2k',time:'20 mins',difficulty:'Easy',ingredients:['Flour','Buttermilk','Eggs','Butter','Maple syrup','Blueberries'],groceryItems:[{name:'All-purpose flour',cat:'🥫 Pantry'},{name:'Buttermilk',cat:'🧀 Dairy'},{name:'Eggs',cat:'🧀 Dairy'},{name:'Maple syrup',cat:'🥫 Pantry'},{name:'Blueberries',cat:'🥦 Produce'}]},{name:'Veggie egg scramble',rating:4.7,reviews:'2.1k',time:'15 mins',difficulty:'Easy',ingredients:['Eggs (4)','Bell pepper','Spinach','Cheddar','Cherry tomatoes'],groceryItems:[{name:'Eggs 4',cat:'🧀 Dairy'},{name:'Bell pepper',cat:'🥦 Produce'},{name:'Spinach',cat:'🥦 Produce'},{name:'Cheddar cheese',cat:'🧀 Dairy'}]}]
+  };
+  return pool[catId]||pool.comfort;
+}
+
+function checkFlags(r){
+  const ings=(r.ingredients||[]).join(' ').toLowerCase();const f=[];
+  if(activeDiets.has('Dairy-free')&&/cheese|milk|butter|cream|parmesan|buttermilk|cheddar/.test(ings))f.push('dairy');
+  if(activeDiets.has('Gluten-free')&&/flour|pasta|bread|tortilla|soy sauce/.test(ings))f.push('gluten');
+  if(activeDiets.has('Nut-free')&&/nut|almond|peanut|walnut|cashew/.test(ings))f.push('nuts');
+  if(activeDiets.has('Shellfish-free')&&/shrimp|crab|lobster|scallop|clam/.test(ings))f.push('shellfish');
+  if(activeDiets.has('Egg-free')&&/\begg/.test(ings))f.push('eggs');
+  if(activeDiets.has('Vegetarian')&&/beef|chicken|pork|bacon|shrimp|salmon|turkey|steak|ribs/.test(ings))f.push('meat');
+  return f;
+}
+
+function toggleFav(r){
+  const idx=favorites.findIndex(f=>f.name===r.name);
+  if(idx>=0)favorites.splice(idx,1);else favorites.push({...r,dateAdded:new Date().toLocaleDateString()});
+  updateFavBadge();save();
+  if(selectedDay)renderPanel(selectedDay);
+}
+function updateFavBadge(){const b=document.getElementById('fbadge');if(favorites.length){b.textContent=favorites.length;b.style.display='inline';}else b.style.display='none';}
+
+function chooseRecipe(key,idx,ri){
+  if(meals[key][idx].chosen===ri)return;
+  meals[key][idx].chosen=ri;
+  const r=meals[key][idx].recipes[ri];
+  meals[key][idx].name=r.name;
+  (r.groceryItems||[]).forEach(item=>{if(!groceryItems.find(g=>g.name===item.name))groceryItems.push({name:item.name,cat:item.cat,checked:false,source:r.name});});
+  if(!mealHistory.find(h=>h.name===r.name))mealHistory.unshift({...r,dateUsed:new Date().toLocaleDateString(),dayKey:key});
+  updateBadge();save();renderPanel(key);
+}
+
+function addSlot(key){meals[key].push({name:'',cat:null,subCat:null,subSearch:'',timeFilter:'any',recipes:null,chosen:null,loading:false});renderPanel(key);}
+function closePanel(){selectedDay=null;document.getElementById('meal-panel').className='hidden';document.getElementById('meal-panel').innerHTML='';buildCalendar();}
+function saveDay(key){buildCalendar();updateBadge();save();showTab('grocery');}
+function updateBadge(){const b=document.getElementById('gbadge');if(groceryItems.length){b.textContent=groceryItems.length;b.style.display='inline';}else b.style.display='none';}
+
+function renderGrocery(){
+  const el=document.getElementById('grocery-content');
+  if(!groceryItems.length){el.innerHTML=`<div class="glist-empty"><i class="ti ti-shopping-cart" style="font-size:32px;color:var(--border-strong);display:block;margin-bottom:10px"></i>Your list is empty<br><span style="font-size:12px;color:var(--text-hint);margin-top:4px;display:block">Plan your meals to get started</span></div>`;return;}
+  const byCat={};CAT_ORDER.forEach(c=>byCat[c]=[]);
+  groceryItems.forEach(item=>{const cat=CAT_ORDER.includes(item.cat)?item.cat:'➕ Other';byCat[cat].push(item);});
+  let html='';
+  CAT_ORDER.forEach(cat=>{
+    const items=byCat[cat];if(!items.length)return;
+    const bg=CAT_BG[cat]||'#F0ECFF';const emoji=cat.split(' ')[0];const name=cat.split(' ').slice(1).join(' ');
+    html+=`<div class="gcat-section"><div class="gcat-hd"><div class="gcat-icon" style="background:${bg}">${emoji}</div><span class="gcat-name">${name}</span><span class="gcat-count">${items.length} item${items.length>1?'s':''}</span></div>`;
+    items.forEach(item=>{
+      const idx=groceryItems.indexOf(item);
+      html+=`<div class="gitem"><div class="gcheck${item.checked?' on':''}" onclick="toggleCheck(${idx})">${item.checked?'<i class="ti ti-check" style="font-size:11px;color:#fff"></i>':''}</div><div class="gitem-info"><div class="gitem-name${item.checked?' done':''}">${item.name}</div><div class="gitem-src">${item.source}</div></div><i class="ti ti-trash gitem-del" onclick="deleteItem(${idx})" aria-label="Remove item"></i></div>`;
+    });
+    html+=`</div>`;
+  });
+  el.innerHTML=html;
+}
+
+function toggleCheck(idx){groceryItems[idx].checked=!groceryItems[idx].checked;renderGrocery();save();}
+function deleteItem(idx){groceryItems.splice(idx,1);renderGrocery();updateBadge();save();}
+
+function addManual(){
+  const nameEl=document.getElementById('m-in');const catEl=document.getElementById('m-cat');
+  const name=nameEl.value.trim();const cat=catEl.value;
+  if(!name)return;
+  groceryItems.push({name,cat,checked:false,source:'Added manually'});
+  nameEl.value='';renderGrocery();updateBadge();save();showTab('grocery');
+}
+function completeList(){const t=document.getElementById('toast');t.style.display='flex';setTimeout(()=>t.style.display='none',4000);}
+
+function renderFavorites(){
+  const el=document.getElementById('fav-content');let html='';
+  if(favorites.length){
+    html+=`<div style="margin-bottom:16px"><div class="fav-section-title"><i class="ti ti-star" style="font-size:12px;color:var(--gold-dark)"></i>Saved favorites (${favorites.length})</div>`;
+    favorites.forEach((r,i)=>{
+      const tc=timeClass(r.time);
+      html+=`<div class="fav-card"><div class="fav-info"><div class="fav-name">${r.name}</div><div class="fav-meta"><span class="rc-time ${tc}" style="font-size:10px;padding:2px 6px"><i class="ti ti-clock" style="font-size:9px"></i> ${r.time}</span><span style="font-size:11px;color:var(--text-muted)">${r.difficulty}</span><span style="font-size:11px;color:var(--gold-dark)">${'★'.repeat(Math.round(r.rating||4))} ${r.rating}</span></div></div><div class="fav-actions"><button class="fav-add" onclick="addFavToList(${i})"><i class="ti ti-plus" style="font-size:11px"></i> Add to list</button><button class="fav-remove" onclick="toggleFav(${JSON.stringify(r).replace(/"/g,'&quot;')})">⭐</button></div></div>`;
+    });
+    html+=`</div>`;
+  } else {
+    html+=`<div class="fav-empty"><i class="ti ti-star" style="font-size:32px;color:var(--border-strong);display:block;margin-bottom:10px"></i>No favorites yet<br><span style="font-size:12px;color:var(--text-hint);margin-top:4px;display:block">Tap ☆ on any recipe to save it here</span></div>`;
+  }
+  if(mealHistory.length){
+    html+=`<div><div class="fav-section-title" style="margin-top:${favorites.length?16:0}px"><i class="ti ti-history" style="font-size:12px"></i>Meal history</div>`;
+    mealHistory.forEach((r,i)=>{
+      const isFav=favorites.some(f=>f.name===r.name);const tc=timeClass(r.time);
+      html+=`<div class="hist-card"><div class="hist-info"><div class="hist-name">${r.name}</div><div class="hist-meta"><span class="rc-time ${tc}" style="font-size:10px;padding:1px 5px">${r.time}</span> · ${r.dateUsed}</div></div><div class="hist-actions"><button class="hist-fav" onclick="toggleFav(${JSON.stringify(r).replace(/"/g,'&quot;')})">${isFav?'⭐':'☆'} ${isFav?'Saved':'Save'}</button><button class="hist-add" onclick="addHistToList(${i})"><i class="ti ti-plus" style="font-size:10px"></i> Add</button></div></div>`;
+    });
+    html+=`</div>`;
+  }
+  el.innerHTML=html;
+}
+
+function addFavToList(i){const r=favorites[i];(r.groceryItems||[]).forEach(item=>{if(!groceryItems.find(g=>g.name===item.name))groceryItems.push({name:item.name,cat:item.cat,checked:false,source:r.name+' (fav)'});});updateBadge();save();showTab('grocery');}
+function addHistToList(i){const r=mealHistory[i];(r.groceryItems||[]).forEach(item=>{if(!groceryItems.find(g=>g.name===item.name))groceryItems.push({name:item.name,cat:item.cat,checked:false,source:r.name});});updateBadge();save();showTab('grocery');}
+
+function showTab(tab){
+  document.getElementById('tab-planner').classList.toggle('hidden',tab!=='planner');
+  document.getElementById('tab-grocery').classList.toggle('hidden',tab!=='grocery');
+  document.getElementById('tab-favorites').classList.toggle('hidden',tab!=='favorites');
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='planner')||(i===1&&tab==='grocery')||(i===2&&tab==='favorites')));
+  if(tab==='grocery')renderGrocery();
+  if(tab==='favorites')renderFavorites();
+}
+
+load();buildDietGrid();buildCalendar();updateBadge();updateFavBadge();
+</script>
+</body>
+</html>
