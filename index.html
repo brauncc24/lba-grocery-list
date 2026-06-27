@@ -282,6 +282,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div>
 
 <script>
+const ANTHROPIC_API_KEY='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';
 const ANTHROPIC_API_URL='https://api.anthropic.com/v1/messages';
 const DIETS=['Gluten-free','Dairy-free','Nut-free','Shellfish-free','Egg-free','Soy-free','Vegetarian','Vegan','Low-carb','Keto','Paleo','Halal'];
 const CATS=[
@@ -450,7 +451,7 @@ Return ONLY valid JSON no markdown:
 {"recipes":[{"name":"Name","rating":4.8,"reviews":"2.1k","time":"25 mins","difficulty":"Easy","ingredients":["item with qty","item 2","item 3","item 4","item 5"],"groceryItems":[{"name":"item with qty","cat":"🥩 Meat"},{"name":"item","cat":"🥦 Produce"}]},{"name":"Name 2","rating":4.6,"reviews":"890","time":"20 mins","difficulty":"Easy","ingredients":["item 1","item 2","item 3","item 4"],"groceryItems":[{"name":"item","cat":"🥫 Pantry"}]}]}
 Grocery categories (use exactly): 🥩 Meat, 🥦 Produce, 🧀 Dairy, 🍞 Bakery, 🧊 Frozen, 🥫 Pantry, 🍿 Snacks, 🥤 Beverages, ➕ Other`;
   try{
-    const res=await fetch(ANTHROPIC_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1400,messages:[{role:'user',content:prompt}]})});
+    const res=await fetch(ANTHROPIC_API_URL,{method:'POST',headers:{'Content-Type':'application/json','x-api-key':ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1400,messages:[{role:'user',content:prompt}]})});
     const data=await res.json();
     const text=data.content?.find(b=>b.type==='text')?.text||'';
     const match=text.match(/\{[\s\S]*\}/);
